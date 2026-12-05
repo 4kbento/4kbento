@@ -185,6 +185,9 @@ class Coletor:
             self.pg.mouse.wheel(0, 4000)
             self._pausa()
         corpo = self.pg.inner_text("body")
+        if not vistos and re.search(r"\bLog in\b", corpo) and "result" not in corpo.lower():
+            print("  AVISO: a Meta pediu login e nao mostrou anuncios (bloqueio por excesso de acessos). "
+                  "Espere algumas horas, rode de outro IP ou use a API oficial.")
         if self.depurar:
             self._salvar_depuracao(nome, corpo, vistos)
         return list(vistos.values()), self._total_na_tela(corpo)
