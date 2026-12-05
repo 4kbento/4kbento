@@ -1,0 +1,32 @@
+# Varredura focada em Portugal (anuncios em portugues de Portugal)
+nichos:
+  saude e emagrecimento:
+    - emagrecer
+    - perder peso
+    - dores nas articulacoes
+    - diabetes
+  dinheiro e renda extra:
+    - ganhar dinheiro online
+    - rendimento extra
+    - trabalhar em casa
+    - investir
+  educacao e cursos:
+    - curso online
+    - aprender ingles
+    - e-book
+    - formacao
+  relacionamento e bem estar:
+    - ansiedade
+    - recuperar o ex
+    - dormir melhor
+pais: PT
+idioma: pt
+minimo_anuncios: 10
+top: 10
+candidatos_por_varredura: 15
+rolagens_por_busca: 4
+pesos: {quantidade: 0.45, tempo_no_ar: 0.40, variacoes: 0.15}
+quantidade_maxima: 200
+dias_maximos: 90
+variacoes_maximas: 30
+navegador: {invisivel: true, pausa_min: 2, pausa_max: 4, caminho_chromium: "/opt/pw-browsers/chromium"}

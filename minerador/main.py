@@ -19,7 +19,7 @@ import coletor as co
 
 
 def carregar_config():
-    with open("config.yaml") as f:
+    with open(os.environ.get("MINERADOR_CONFIG", "config.yaml")) as f:
         return yaml.safe_load(f)
 
 
@@ -78,7 +78,7 @@ def main():
         for a in anuncios:
             por_pagina.setdefault(a["page_id"], []).append(a)
         for pid, lista in por_pagina.items():
-            lista = [a for a in lista if co.eh_ingles(a["texto"]) is not False]
+            lista = [a for a in lista if co.eh_idioma(a["texto"], cfg.get("idioma", "en")) is not False]
             if lista:
                 ofertas.append(an.agrupar(lista))
     else:

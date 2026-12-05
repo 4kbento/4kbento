@@ -198,10 +198,11 @@ class Coletor:
         c = self.cfg
         url = link_busca(palavra, c.get("pais", "ALL"), c.get("idioma", "en"))
         anuncios, _ = self._ler(url, c.get("rolagens_por_busca", 6), "busca_" + palavra)
-        return [a for a in anuncios if eh_ingles(a["texto"]) is not False]
+        return [a for a in anuncios if eh_idioma(a["texto"], c.get("idioma", "en")) is not False]
 
     def anunciante(self, page_id):
         """Todos os anuncios ativos de um anunciante e o total mostrado na tela."""
         url = link_anunciante(page_id, self.cfg.get("pais", "ALL"))
         anuncios, total = self._ler(url, 10, "pagina_" + page_id)
-        return [a for a in anuncios if eh_ingles(a["texto"]) is not False], total
+        idioma = self.cfg.get("idioma", "en")
+        return [a for a in anuncios if eh_idioma(a["texto"], idioma) is not False], total
