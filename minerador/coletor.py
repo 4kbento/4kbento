@@ -101,15 +101,33 @@ _EN = set("the and to of a in is you your for with that this it on are be as at 
           "more all new now just free".split())
 
 
-def eh_ingles(texto):
+_PT = set("de a o que e do da em um para com nao uma os no se na por mais as dos como mas "
+          "foi ao ele das tem seu sua ou ser quando muito ha nos ja esta eu tambem so pelo "
+          "pela ate isso ela entre era depois sem mesmo aos ter seus quem nas me esse eles "
+          "estao voce tinha foram essa num nem suas meu minha numa pelos elas havia seja "
+          "qual sera tenho lhe deles essas esses pelas este fosse dele tu te voces vos "
+          "lhes meus minhas teu tua teus tuas".split())
+_IDIOMAS = {"en": _EN, "pt": _PT}
+
+
+def _sem_acento(t):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+
+
+def eh_idioma(texto, idioma="en"):
     """True/False, ou None quando o texto e curto demais para saber."""
-    palavras = re.findall(r"[a-zA-ZÀ-ɏ']+", (texto or "").lower())
+    palavras = re.findall(r"[a-z']+", _sem_acento((texto or "").lower()))
     if len(palavras) < 8:
         return None
-    nao_latino = len(re.findall(r"[Ѐ-ӿ؀-ۿ぀-ヿ一-鿿가-힯]", texto))
+    nao_latino = len(re.findall(r"[\u0400-\u04FF\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]", texto))
     if nao_latino > 5:
         return False
-    return sum(p in _EN for p in palavras) / len(palavras) >= 0.2
+    return sum(p in _IDIOMAS.get(idioma, _EN) for p in palavras) / len(palavras) >= 0.2
+
+
+def eh_ingles(texto):
+    return eh_idioma(texto, "en")
 
 
 # ------------------------------------------------------------ navegador
