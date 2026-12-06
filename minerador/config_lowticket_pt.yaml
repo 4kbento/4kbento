@@ -14,6 +14,9 @@ nichos:
   curso rapido:
     - mini curso
     - aprende em casa
+fonte: api               # api (oficial, recomendado) ou navegador
+api_paginas_max: 5       # ate 5 paginas de 100 anuncios por consulta
+api_pausa: 1.5
 pais: PT
 idioma: pt
 so_pt_pt: true
@@ -22,9 +25,9 @@ preco_maximo_eur: 50      # low ticket: ate este valor na pagina de vendas
 top: 10
 candidatos_por_varredura: 20
 rolagens_por_busca: 0
-pausa_entre_buscas: 45
+pausa_entre_buscas: 0
 pesos: {quantidade: 0.45, tempo_no_ar: 0.40, variacoes: 0.15}
 quantidade_maxima: 200
 dias_maximos: 90
 variacoes_maximas: 30
-navegador: {invisivel: true, pausa_min: 4, pausa_max: 8, caminho_chromium: "/opt/pw-browsers/chromium"}
+navegador: {invisivel: true, pausa_min: 1, pausa_max: 2, caminho_chromium: "/opt/pw-browsers/chromium"}

@@ -35,3 +35,19 @@ pesos da nota (quantidade e tempo no ar valem mais) e pausas do navegador.
 - A Meta pode bloquear ou mudar a pagina. Se nada for lido, rode com `--depurar` e olhe `depuracao/`.
 - IP de datacenter costuma ser bloqueado; no seu computador de casa deve funcionar melhor.
 - O resumo e montado por regras, sem IA paga. O idioma e filtrado por heuristica de texto.
+
+## Fonte pela API oficial (recomendada para Portugal)
+
+Portugal esta na Uniao Europeia, entao a Ad Library API cobre os anuncios comerciais de la.
+Nao sofre o bloqueio do navegador.
+
+1. Entre em facebook.com/ads/library/api e confirme sua identidade (a Meta exige).
+2. Em developers.facebook.com, crie um app e gere um token de acesso.
+3. Copie `.env.example` para `.env` e preencha `META_ACCESS_TOKEN=`. Nunca envie o `.env` ao GitHub
+   e nunca cole o token em conversas.
+4. Rode: `MINERADOR_CONFIG=config_lowticket_pt.yaml python main.py` (a config ja usa `fonte: api`).
+   Para voltar ao navegador, troque para `fonte: navegador`.
+
+Limites da API: devolve o dominio do anuncio, nao o link completo da pagina de vendas
+(quando falta, o destino sai como "a confirmar"); nao informa o total de anuncios, entao
+contamos ate `api_paginas_max` paginas de 100; e tem limite de chamadas por hora.

@@ -16,6 +16,7 @@ import yaml
 
 import analisador as an
 import coletor as co
+from coletor_api import ErroAPI
 
 
 def carregar_config():
@@ -92,12 +93,18 @@ def main():
                 ofertas.append(an.agrupar(lista))
     else:
         t0 = time.time()
-        with co.Coletor(cfg, depurar=args.depurar) as c:
+        if cfg.get("fonte") == "api":
+            from coletor_api import ColetorAPI
+            coleta = ColetorAPI(cfg)
+        else:
+            coleta = co.Coletor(cfg, depurar=args.depurar)
+        try:
+          with coleta as c:
             print("Passo 1: descobrindo anunciantes...")
             contagem, nomes, nicho_de = descobrir(cfg, c, args.palavra)
             if not contagem:
-                print("\nNenhum anuncio lido. A Meta pode ter bloqueado ou mudado a pagina.\n"
-                      "Rode com --depurar e olhe a pasta ./depuracao (screenshot e respostas).")
+                print("\nNenhum anuncio lido. Pelo navegador a Meta pode ter bloqueado; rode com --depurar.\n"
+                      "Pela API, confira o token, o pais e as palavras-chave.")
                 return
             candidatos = [p for p, _ in contagem.most_common(cfg["candidatos_por_varredura"])]
             print(f"\nPasso 2: aprofundando {len(candidatos)} anunciantes...")
@@ -109,6 +116,9 @@ def main():
                     o["nicho"] = nicho_de[pid]
                     ofertas.append(o)
                 time.sleep(random.uniform(cfg["navegador"]["pausa_min"], cfg["navegador"]["pausa_max"]))
+        except ErroAPI as e:
+            print(f"\nParei: {e}")
+            return
         print(f"\nColeta levou {round(time.time() - t0)}s.")
 
     ofertas = [an.pontuar(o, cfg) for o in ofertas if o["ativos"] >= cfg["minimo_anuncios"]]
