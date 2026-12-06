@@ -126,6 +126,14 @@ def eh_idioma(texto, idioma="en"):
     return sum(p in _IDIOMAS.get(idioma, _EN) for p in palavras) / len(palavras) >= 0.2
 
 
+_BR = re.compile(r"\bvoc[eê]s?\b|R\$|\bpra\b|\bcelular\b|\bgeladeira\b|\bt[aá] \b|\bgente\b|\bbora\b|\bfaxina\b", re.I)
+
+
+def eh_pt_pt(texto):
+    """False se o texto tem marcas claras do portugues do Brasil."""
+    return len(_BR.findall(texto or "")) < 2 and "R$" not in (texto or "")
+
+
 def eh_ingles(texto):
     return eh_idioma(texto, "en")
 
@@ -219,11 +227,13 @@ class Coletor:
         c = self.cfg
         url = link_busca(palavra, c.get("pais", "ALL"), c.get("idioma", "en"))
         anuncios, _ = self._ler(url, c.get("rolagens_por_busca", 6), "busca_" + palavra)
-        return [a for a in anuncios if eh_idioma(a["texto"], c.get("idioma", "en")) is not False]
+        ok = [a for a in anuncios if eh_idioma(a["texto"], c.get("idioma", "en")) is not False]
+        return [a for a in ok if c.get("so_pt_pt") is not True or eh_pt_pt(a["texto"])]
 
     def anunciante(self, page_id):
         """Todos os anuncios ativos de um anunciante e o total mostrado na tela."""
         url = link_anunciante(page_id, self.cfg.get("pais", "ALL"))
         anuncios, total = self._ler(url, 10, "pagina_" + page_id)
         idioma = self.cfg.get("idioma", "en")
-        return [a for a in anuncios if eh_idioma(a["texto"], idioma) is not False], total
+        ok = [a for a in anuncios if eh_idioma(a["texto"], idioma) is not False]
+        return [a for a in ok if self.cfg.get("so_pt_pt") is not True or eh_pt_pt(a["texto"])], total

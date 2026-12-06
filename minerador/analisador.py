@@ -91,6 +91,21 @@ def pontuar(oferta, cfg):
 
 # ------------------------------------------------------ pagina de vendas
 
+_EURO = re.compile(r"(\d{1,4}(?:[.,]\d{1,2})?)\s?(?:€|eur\b|euros?\b)|€\s?(\d{1,4}(?:[.,]\d{1,2})?)", re.I)
+
+
+def precos_eur(texto):
+    """Valores em euros que aparecem na pagina (lista de numeros)."""
+    vals = []
+    for m in _EURO.finditer(texto):
+        v = (m.group(1) or m.group(2)).replace(",", ".")
+        try:
+            vals.append(float(v))
+        except ValueError:
+            pass
+    return [v for v in vals if v > 0]
+
+
 _PRECO = re.compile(r"(?:US\$|\$|USD\s?)\s?\d{1,4}(?:[.,]\d{2})?|\d{1,4}(?:[.,]\d{2})?\s?(?:USD|dollars)", re.I)
 
 
@@ -114,6 +129,7 @@ def ler_pagina_de_vendas(url, timeout=15):
     baixo = (texto + " " + r.text[:200000]).lower()
 
     precos = _PRECO.findall(texto)
+    eur = precos_eur(texto)
     if any(k in baixo for k in ("add to cart", "free shipping", "shop now", "buy now") ) and "/products/" in r.url:
         tipo = "produto fisico"
     elif any(k in baixo for k in ("per month", "/month", "/mo", "subscription", "free trial", "cancel anytime")):
@@ -128,7 +144,8 @@ def ler_pagina_de_vendas(url, timeout=15):
         "titulo": (meta("og:title") or (sopa.title.string if sopa.title else "") or "").strip()[:120],
         "promessa": (h1.get_text(" ", strip=True) if h1 else meta("og:description"))[:200],
         "tipo": tipo,
-        "preco": precos[0] if precos else None,
+        "preco": (f"{min(eur):g} EUR (menor valor visto)" if eur else (precos[0] if precos else None)),
+        "preco_eur_min": min(eur) if eur else None,
         "vsl": any(k in baixo for k in ("wistia", "vturb", "vsl", "<video", "watch this video", "watch the video")),
         "quiz": any(k in baixo for k in ("quiz", "take the test", "answer a few questions", "step 1 of")),
         "advertorial": any(k in baixo for k in ("sponsored", "advertorial", "as seen on", "reporter", "breaking")),

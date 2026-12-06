@@ -48,7 +48,9 @@ def imprimir(ofertas, cfg):
         print(f"Anuncios ativos: {o['ativos']}")
         print(f"Rodando ha: {o['idade_max_dias']} dias o mais antigo, "
               f"mediana {o['idade_mediana_dias']} dias | variacoes de criativo: {o['variacoes']}")
-        print(f"Nicho: {o.get('nicho', '-')} | Primeiro anuncio visto: {o['primeiro_anuncio']}")
+        print(f"Nicho: {o.get('nicho', '-')} | Primeiro anuncio visto (aprox.): {o['primeiro_anuncio']}")
+        if o.get("destino"):
+            print(f"Atencao: destino {o['destino']}")
         if o["paginas"]:
             print("Paginas de vendas:")
             for p in o["paginas"][:5]:
@@ -104,14 +106,35 @@ def main():
 
     ofertas = [an.pontuar(o, cfg) for o in ofertas if o["ativos"] >= cfg["minimo_anuncios"]]
     ofertas.sort(key=lambda o: o["nota"], reverse=True)
-    ofertas = ofertas[:cfg["top"]]
 
+    limite = cfg.get("preco_maximo_eur")
     if not args.sem_paginas:
         print("\nPasso 3: lendo paginas de vendas...")
-        for o in ofertas:
-            ficha = an.ler_pagina_de_vendas(o["paginas"][0]["url"]) if o["paginas"] else None
+        # com filtro de preco, le mais paginas que o top para ter de onde escolher
+        for o in ofertas[: cfg["top"] * (3 if limite else 1)]:
+            ficha = None
+            for p in o["paginas"][:3]:      # tenta ate 3 paginas ate uma abrir
+                ficha = an.ler_pagina_de_vendas(p["url"])
+                if ficha.get("ok"):
+                    break
+                time.sleep(1)
             o["ficha"] = ficha
             o["resumo"] = an.resumo_pt(o, ficha)
+            if ficha and not ficha.get("ok"):
+                o["destino"] = "a confirmar (a pagina nao abriu)"
+        if limite:
+            lidas = [o for o in ofertas if "ficha" in o]
+            def baixo(o):
+                p = (o.get("ficha") or {}).get("preco_eur_min")
+                return p is not None and p <= limite
+            confirmados = [o for o in lidas if baixo(o)]
+            # sem preco confirmado: fica separado, nao entra como low ticket
+            o_incertos = [o for o in lidas if not baixo(o) and (o.get("ficha") or {}).get("preco_eur_min") is None]
+            for o in o_incertos:
+                o["destino"] = o.get("destino", "preco nao confirmado na pagina")
+            ofertas = confirmados[: cfg["top"]] + o_incertos[:5]
+            print(f"  {len(confirmados)} com preco ate {limite} EUR; {len(o_incertos)} sem preco confirmado")
+    ofertas = ofertas[: cfg["top"] + (5 if limite else 0)]
 
     imprimir(ofertas, cfg)
     os.makedirs("resultados", exist_ok=True)
