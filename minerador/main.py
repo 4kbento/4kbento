@@ -30,8 +30,15 @@ def descobrir(cfg, c, palavras):
         for palavra in lista:
             if palavras and palavra not in palavras:
                 continue
-            print(f"  buscando '{palavra}' ({nicho})...")
-            for a in c.buscar(palavra):
+            print(f"  buscando '{palavra}' ({nicho})...", flush=True)
+            achados = c.buscar(palavra)
+            if not achados and cfg.get("repetir_se_vazio", True):
+                print("    vazio, espero 90s e tento uma vez mais", flush=True)
+                time.sleep(90)
+                achados = c.buscar(palavra)
+            print(f"    {len(achados)} anuncios", flush=True)
+            time.sleep(cfg.get("pausa_entre_buscas", 0))
+            for a in achados:
                 if a["page_id"]:
                     contagem[a["page_id"]] += 1
                     nomes[a["page_id"]] = a["page_name"]

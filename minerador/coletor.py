@@ -18,8 +18,7 @@ BASE = "https://www.facebook.com/ads/library/"
 def link_busca(palavra, pais="ALL", idioma="en"):
     """Link da biblioteca para uma busca por palavra-chave, so ativos."""
     return (f"{BASE}?active_status=active&ad_type=all&country={pais}"
-            f"&q={quote(palavra)}&search_type=keyword_unordered&media_type=all"
-            f"&content_languages[0]={idioma}")
+            f"&q={quote(palavra)}&search_type=keyword_unordered&media_type=all")
 
 
 def link_anunciante(page_id, pais="ALL"):

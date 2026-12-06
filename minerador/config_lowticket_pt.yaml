@@ -21,7 +21,8 @@ minimo_anuncios: 20
 preco_maximo_eur: 50      # low ticket: ate este valor na pagina de vendas
 top: 10
 candidatos_por_varredura: 20
-rolagens_por_busca: 3
+rolagens_por_busca: 0
+pausa_entre_buscas: 45
 pesos: {quantidade: 0.45, tempo_no_ar: 0.40, variacoes: 0.15}
 quantidade_maxima: 200
 dias_maximos: 90
